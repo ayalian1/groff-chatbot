@@ -1,6 +1,76 @@
 import gradio as gr
 from huggingface_hub import InferenceClient
 
+#loading in the knowledge base
+with open("knowledge.txt", "r", encoding="utf-8") as file:
+  health_text = file.read()
+
+print(health_text)
+
+#processing base into chunks
+def preprocess_text(text):
+  cleaned_text = text.strip()
+
+  chunks = cleaned_text.split("\n")
+
+  cleaned_chunks = []
+
+  for chunk in chunks:
+    stripped_chunk = chunk.strip()
+    if len(stripped_chunk) > 0:
+      cleaned_chunks.append(stripped_chunk)
+
+  print(cleaned_chunks)
+
+  print(len(cleaned_chunks))
+
+  return cleaned_chunks
+
+cleaned_chunks = preprocess_text(health_text)
+
+#creating vector embeddings
+model = SentenceTransformer('all-MiniLM-L6-v2')
+
+def create_embeddings(text_chunks):
+  chunk_embeddings = model.encode(text_chunks, convert_to_tensor=True)
+
+  print(chunk_embeddings)
+
+  print(chunk_embeddings.shape)
+
+  return chunk_embeddings
+
+chunk_embeddings = create_embeddings(cleaned_chunks)
+
+#similarity function
+def get_top_chunks(query, chunk_embeddings, text_chunks):
+  query_embedding = model.encode(query, convert_to_tensor=True)
+
+  query_embedding_normalized = query_embedding / query_embedding.norm()
+    
+  chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
+
+  similarities = torch.matmul(chunk_embeddings_normalized, query_embedding_normalized)
+
+  print(similarities)
+
+  top_indices = torch.topk(similarities, k=3).indices
+
+  print(top_indices)
+
+  top_chunks = []
+
+  for i in top_indices:
+    chunk = text_chunks[i]
+    top_chunks.append(chunk)
+
+  return top_chunks
+
+#test with queries
+top_results = get_top_chunks("How does water get into the sky?", chunk_embeddings, cleaned_chunks)
+
+print(top_results)
+
 client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
 
 def respond(message, history):
