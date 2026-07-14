@@ -1,4 +1,4 @@
-!pip install -q sentence-transformers
+#!pip install -q sentence-transformers
 from sentence_transformers import SentenceTransformer
 import torch
 import gradio as gr
