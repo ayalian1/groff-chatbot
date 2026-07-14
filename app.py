@@ -14,7 +14,8 @@ def respond(message, history):
     
     response = client.chat_completion(
         messages,
-        max_tokens=100
+        max_tokens=20, #changed from 100 to 20
+        temperature=0.8 #added temperature parameter
     )
     
     return response.choices[0].message.content.strip()
