@@ -87,7 +87,7 @@ def respond(message, history):
     
     response = client.chat_completion(
         messages,
-        max_tokens=100, #100
+        max_tokens=1000, #100
         temperature=0.8 #added temperature parameter
     )
     
