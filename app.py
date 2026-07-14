@@ -1,3 +1,6 @@
+!pip install -q sentence-transformers 
+from sentence_transformers import SentenceTransformer
+import torch
 import gradio as gr
 from huggingface_hub import InferenceClient
 
