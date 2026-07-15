@@ -4,6 +4,18 @@ import torch
 import gradio as gr
 from huggingface_hub import InferenceClient
 
+def respond(message, history):
+    return "Hello! I am your assistant."
+
+# Standard ChatInterface setup
+demo = gr.ChatInterface(
+    fn=respond,
+    title="Groff",
+    description="I am your student-athlete help bot!"
+)
+
+demo.launch()
+
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
   health_text = file.read()
