@@ -148,7 +148,7 @@ custom_css = """
 
 /* Bot Bubble - Soft Mint Blue with Dark Navy Text */
 .bot-message, .message.bot {
-    background-color: #B6E5ED !important;
+    background-color: #095F92 !important;
     color: #243E7D !important;
     border-radius: 20px 20px 20px 0px !important;
 }
