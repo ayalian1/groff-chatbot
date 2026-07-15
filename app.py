@@ -95,7 +95,7 @@ def respond(message, history):
     top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
     context = "\n".join(top_chunks)
     
-  messages = [
+    messages = [
         {
             "role": "system",
             "content": f"""You are Groff, a friendly student-athlete chatbot.
@@ -108,8 +108,8 @@ Knowledge Base:
         }
     ]
 
-    
-   if history:
+
+     if history:
         messages.extend(history)
 
     messages.append({"role": "user", "content": message})
