@@ -5,15 +5,18 @@ import gradio as gr
 from huggingface_hub import InferenceClient
 import re
 
+import gradio as gr
+
 def respond(message, history):
     return "Hello! I am your assistant."
 
-# Standard ChatInterface setup
-demo = gr.ChatInterface(
-    fn=respond,
-    title="Groff",
-    description="I am your student-athlete help bot!"
-)
+with gr.Blocks() as demo:
+    # This header section stays visible at the top
+    gr.Markdown("Groff")
+    gr.Markdown("Welcome!")
+    gr.Markdown("# <center>My Chatbot Title</center>")
+    # The chatbot component is placed below the text
+    gr.ChatInterface(fn=respond)
 
 demo.launch()
 
