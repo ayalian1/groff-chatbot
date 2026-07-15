@@ -138,7 +138,7 @@ JOURNAL_PROMPTS = [
 BREATHING_EXERCISE = "Try this: breathe in for 4 seconds, hold for 4, exhale for 6, and repeat 5 times."
 
 def suggest_mental_tool():
-    return f"Journaling prompt: {random.choice(JOURNAL_PROMPTS)} Or try a breathing exercise: {BREATHING_EXERCISE}"
+    return f"Journaling prompt: {random.choice(JOURNAL_PROMPTS)} \n Or try a breathing exercise: {BREATHING_EXERCISE}"
 
 def suggest_physical_tool():
     if user_data["injuries"]:
@@ -194,7 +194,7 @@ def handle_checkin_answer(message):
     warnings = check_burnout()
     flag_text = ""
     if warnings:
-        flag_text = " ".join(warnings) + " " + suggest_mental_tool() + " " + suggest_physical_tool() + "\n\n"
+        flag_text = "\n".join(warnings) + "\n\n" + suggest_mental_tool() + "\n\n" + suggest_physical_tool() + "\n\n"
 
     pending_question = session_state["pending_question"]
     session_state["pending_question"] = None
@@ -208,11 +208,12 @@ def handle_checkin_answer(message):
 
 def clean_response(text):
     text = text.strip()
-    # if it doesn't end in sentence-ending punctuation, drop the fragment
     if text and text[-1] not in ".!?":
         sentences = re.split(r'(?<=[.!?])\s+', text)
         if len(sentences) > 1:
             text = " ".join(sentences[:-1])
+    # put each numbered list item on its own line
+    text = re.sub(r'\.\s+(\d+\.\s)', r'.\n\1', text)
     return text
     
 def answer_question(message):
