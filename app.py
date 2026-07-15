@@ -92,32 +92,44 @@ def clean_response(text):
     return text
     
 def respond(message, history):
+    top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
+    context = "\n".join(top_chunks)
     
-    messages = [{"role": "system", "content": "You are a friendly chatbot."}]
+  messages = [
+        {
+            "role": "system",
+            "content": f"""You are Groff, a friendly student-athlete chatbot.
+
+Use the information below to answer the user's question. If the answer is not in the information, say you don't know instead of making something up.
+
+Knowledge Base:
+{context}
+"""
+        }
+    ]
+
     
-    if history:
+   if history:
         messages.extend(history)
-        
+
     messages.append({"role": "user", "content": message})
-    
+
     response = client.chat_completion(
         messages,
-        max_tokens=250, #100
-        temperature=0.1, #added temperature parameter
-        presence_penalty = 0.0,
-        frequency_penalty = 0.0
+        max_tokens=250,
+        temperature=0.1,
+        presence_penalty=0.0,
+        frequency_penalty=0.0
     )
 
- with gr.Blocks() as demo:
-    # This header section stays visible at the top
-    gr.Markdown("# <center>My Chatbot Title</center>")
-    # The chatbot component is placed below the text
-        gr.ChatInterface(fn=respond)
-demo.launch()
-    
     reply = response.choices[0].message.content
     reply = clean_response(reply)
 
     return reply
 
+with gr.Blocks() as demo:
+    gr.Markdown("# <center>My Chatbot Title</center>")
+    gr.ChatInterface(fn=respond)
+
+demo.launch()
 
