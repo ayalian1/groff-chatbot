@@ -134,61 +134,30 @@ Knowledge Base:
 
 
 custom_css = """
-/* ========================================================
-   1. LIGHT MODE STYLES (Default)
-   ======================================================== */
-/* Whole page background */
-.gradio-container {
-    background-color: #ffffff !important;
+/* Target Gradio's built-in chatbot container background color */
+.gradio-container, .chatbot {
+   background-color: #A1D0FC !important;
 }
 
-/* Chatbot container box */
-.chatbot, .feed {
-    background-color: #A1D0FC !important; /* Ice Blue */
-    border: 1px solid #2F5288 !important;
-}
 
-/* User Message Bubble */
+/* User Bubble - Deep Navy with White Text */
 .user-message, .message.user {
-    background-color: #243E7D !important; /* Deep Navy */
-    color: #ffffff !important;
+   background-color: #243E7D !important;
+   color: white !important;
+   border-radius: 20px 20px 0px 20px !important;
 }
 
-/* Bot Message Bubble */
+
+/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
 .bot-message, .message.bot {
-    background-color: #B6E5ED !important; /* Soft Mint Blue */
-    color: #243E7D !important;
-}
-
-
-/* ========================================================
-   2. DARK MODE STYLES (System Activated)
-   ======================================================== */
-@media (prefers-color-scheme: dark) {
-    /* Whole page background */
-    .gradio-container {
-        background-color: #121212 !important;
-    }
-
-    /* Chatbot container box */
-    .chatbot, .feed {
-        background-color: #243E7D !important; /* Deep Navy */
-        border: 1px solid #A1D0FC !important;
-    }
-
-    /* User Message Bubble */
-    .user-message, .message.user {
-        background-color: #A1D0FC !important; /* Ice Blue */
-        color: #243E7D !important; /* Dark text for contrast */
-    }
-
-    /* Bot Message Bubble */
-    .bot-message, .message.bot {
-        background-color: #2F5288 !important; /* Slate Blue */
-        color: #ffffff !important;
-    }
+   background-color: #095F92 !important;
+   color: #243E7D !important;
+   border-radius: 20px 20px 20px 0px !important;
 }
 """
+
+
+
 
 
 # --- GRADIO INTERFACE SETUP ---
