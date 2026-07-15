@@ -118,3 +118,5 @@ def respond(message, history):
 
     return reply
 
+    gr.ChatInterface(fn=respond)
+
