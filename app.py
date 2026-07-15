@@ -4,8 +4,6 @@ import torch
 import gradio as gr
 from huggingface_hub import InferenceClient
 
-gr.Markdown("Groff")
-
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
   health_text = file.read()
@@ -78,6 +76,15 @@ print(top_results)
 
 client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
 
+def clean_response(text):
+    text = text.strip()
+    # if it doesn't end in sentence-ending punctuation, drop the fragment
+    if text and text[-1] not in ".!?":
+        sentences = re.split(r'(?<=[.!?])\s+', text)
+        if len(sentences) > 1:
+            text = " ".join(sentences[:-1])
+    return text
+    
 def respond(message, history):
     
     messages = [{"role": "system", "content": "You are a friendly chatbot."}]
@@ -89,13 +96,14 @@ def respond(message, history):
     
     response = client.chat_completion(
         messages,
-        max_tokens=550, #100
+        max_tokens=250, #100
         temperature=0.1, #added temperature parameter
         presence_penalty = 0.0,
         frequency_penalty = 0.0
     )
     
     return response.choices[0].message.content.strip()
+    return clean_response(reply)
 
 chatbot = gr.ChatInterface(respond)
 
