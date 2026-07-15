@@ -140,8 +140,8 @@ custom_css = """
     color: #243E7D !important;
     border-radius: 20px 20px 20px 0px !important;
 }
-/* Chat Field Background Accent - Ice Blue */
-.chatbot-container {
+/* Chat Field Background Accent - Ice Blue (Changed to ID target) */
+#chatbot-container {
     background-color: #A1D0FC !important;
 }
 """
@@ -150,11 +150,10 @@ with gr.Blocks() as demo:
     # Centered Title
     gr.Markdown("# <center>Groff</center>")
     
-    # Styled Chat Window (removed the broken type parameter)
+    # Styled Chat Window using elem_id instead of elem_classes
     gr.ChatInterface(
         fn=respond, 
-        elem_classes=["chatbot-container"]
+        elem_id="chatbot-container"
     )
 
-# The css parameter is now passed directly inside launch()
 demo.launch(css=custom_css)
