@@ -134,31 +134,24 @@ Knowledge Base:
 
 
 custom_css = """
-/* Target Gradio's built-in chatbot container background color */
-.gradio-container, .chatbot {
-    background-color: #A1D0FC !important;
+/* The actual chatbot box background */
+.chatbot, .gradio-container .chatbot, .feed {
+    background-color: #ffffff !important;
+    border: 1px solid #e5e5e5 !important;
 }
 
-/* User Bubble - Deep Navy with White Text */
-.user-message, .message.user {
-    background-color: #243E7D !important;
-    color: white !important;
-    border-radius: 20px 20px 0px 20px !important;
-}
-
-/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
-.bot-message, .message.bot {
-    background-color: #095F92 !important;
-    color: #243E7D !important;
-    border-radius: 20px 20px 20px 0px !important;
-}
+/* Keep your bubble colors intact */
+.user-message, .message.user { background-color: #243E7D !important; color: white !important; }
+.bot-message, .message.bot { background-color: #B6E5ED !important; color: #243E7D !important; }
 """
 
 # --- GRADIO INTERFACE SETUP ---
 with gr.Blocks() as demo:
     # Centered Title
-    gr.HTML("<h1 style='text-align: center; color: #243E7D; font-size: 2.5em; font-weight: bold;'>Groff</h1>")
-
+    gr.HTML("""
+<link href="https://googleapis.com" rel="stylesheet">
+<h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>Groff</h1>
+""")
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
     gr.ChatInterface(fn=respond)
