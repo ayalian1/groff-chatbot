@@ -232,44 +232,55 @@ Flags: {extra_context}
 
 Knowledge Base:
 {context}
-"""}
+"""
+        },
+        {"role": "user", "content": message}
+    
     ]
 
-    def respond(message, history):
+def respond(message, history):
     if session_state["checkin_active"]:
         return handle_checkin_answer(message)
-
     lower_msg = message.strip().lower()
     forced_checkin = lower_msg in ("check-in", "checkin", "daily check-in")
     today = str(date.today())
     needs_checkin = forced_checkin or user_data.get("last_checkin_date") != today
-
     if needs_checkin:
         pending_question = None if forced_checkin else message
         first_question = start_checkin(pending_question)
-
         intro = ""
         if mentions_injury(message) and not forced_checkin:
             intro += "Sorry to hear that, injuries are tough. "
-
         past_warnings = check_burnout()
         if past_warnings:
             intro += "Last time you checked in: " + " ".join(past_warnings) + " "
-
         intro += "First, let's do a quick check-in.\n\n"
         return intro + first_question
-
     reply = answer_question(message)
     if mentions_injury(message):
         reply = "Sorry to hear that, injuries are tough. " + reply
     return reply
-
     response = client.chat_completion(
         messages,
         max_tokens=250,
         temperature=0.1,
         presence_penalty=0.0,
         frequency_penalty=0.0
+    )
+    return clean_response(response.choices[0].message.content)
+    if history:
+        messages.extend(history)
+    messages.append({"role": "user", "content": message})
+    response = client.chat_completion(
+        messages,
+        max_tokens=250,
+        temperature=0.1,
+        presence_penalty=0.0,
+        frequency_penalty=0.0
+    )
+    reply = response.choices[0].message.content
+    reply = clean_response(reply)
+    return reply
     )
     return clean_response(response.choices[0].message.content)
 
@@ -321,7 +332,7 @@ custom_css = """
 
 
 # --- GRADIO INTERFACE SETUP ---
-with gr.Blocks() as demo:
+with gr.Blocks(css=custom_css) as demo:
     # Centered Title
     gr.HTML("""
 <link href="https://googleapis.com" rel="stylesheet">
@@ -332,4 +343,4 @@ with gr.Blocks() as demo:
     gr.ChatInterface(fn=respond)
 
 # Inject the styles safely when launching
-demo.launch(css=custom_css)
+demo.launch
