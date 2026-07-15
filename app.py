@@ -255,8 +255,6 @@ Knowledge Base:
 
 def respond(message, history):
     if session_state["checkin_active"]:
-        def respond(message, history):
-    if session_state["checkin_active"]:
         return handle_checkin_answer(message)
 
     lower_msg = message.strip().lower()
