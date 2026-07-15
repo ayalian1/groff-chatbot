@@ -127,33 +127,35 @@ Knowledge Base:
 
     return reply
 
+
 custom_css = """
+/* Target Gradio's built-in chatbot container background color */
+.gradio-container, .chatbot {
+    background-color: #A1D0FC !important;
+}
+
 /* User Bubble - Deep Navy with White Text */
-.user-message {
+.user-message, .message.user {
     background-color: #243E7D !important;
     color: white !important;
     border-radius: 20px 20px 0px 20px !important;
 }
+
 /* Bot Bubble - Soft Mint Blue with Dark Navy Text */
-.bot-message {
+.bot-message, .message.bot {
     background-color: #B6E5ED !important;
     color: #243E7D !important;
     border-radius: 20px 20px 20px 0px !important;
 }
-/* Chat Field Background Accent - Ice Blue (Changed to ID target) */
-#chatbot-container {
-    background-color: #A1D0FC !important;
-}
 """
 
+# --- GRADIO INTERFACE SETUP ---
 with gr.Blocks() as demo:
     # Centered Title
     gr.Markdown("# <center>Groff</center>")
     
-    # Styled Chat Window using elem_id instead of elem_classes
-    gr.ChatInterface(
-        fn=respond, 
-        elem_id="chatbot-container"
-    )
+    # Completely clean ChatInterface with zero style arguments to prevent crashing
+    gr.ChatInterface(fn=respond)
 
+# Inject the styles safely when launching
 demo.launch(css=custom_css)
