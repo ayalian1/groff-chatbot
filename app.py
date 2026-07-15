@@ -8,12 +8,7 @@ import re
 import gradio as gr
 
 
-with gr.Blocks() as demo:
-    # This header section stays visible at the top
-    gr.Markdown("# <center>My Chatbot Title</center>")
-    # The chatbot component is placed below the text
-    gr.ChatInterface(fn=respond)
-    demo.launch()
+
 
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
@@ -112,11 +107,17 @@ def respond(message, history):
         presence_penalty = 0.0,
         frequency_penalty = 0.0
     )
+
+ with gr.Blocks() as demo:
+    # This header section stays visible at the top
+    gr.Markdown("# <center>My Chatbot Title</center>")
+    # The chatbot component is placed below the text
+    gr.ChatInterface(fn=respond)
+demo.launch()
     
     reply = response.choices[0].message.content
     reply = clean_response(reply)
 
     return reply
 
-    gr.ChatInterface(fn=respond)
 
