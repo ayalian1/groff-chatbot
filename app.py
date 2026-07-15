@@ -262,7 +262,7 @@ def respond(message, history):
     if is_greeting(lower_msg):
         return (
             "Hi, I'm Groff! I help student-athletes manage stress, sleep, and training load, "
-            "and avoid burnout. Ask me anything, or type 'check-in' anytime for a quick wellness check-in."
+            "and avoid burnout. Ask me anything about those topics!"
         )
 
     forced_checkin = lower_msg in ("check-in", "checkin", "daily check-in")
