@@ -118,10 +118,10 @@ def respond(message, history):
         frequency_penalty = 0.0
     )
     
-reply = response.choices[0].message.content
-reply = clean_response(reply)
+    reply = response.choices[0].message.content
+    reply = clean_response(reply)
 
-return reply
+    return reply
 
 chatbot = gr.ChatInterface(respond)
 
