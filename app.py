@@ -127,9 +127,36 @@ Knowledge Base:
 
     return reply
 
-with gr.Blocks() as demo:
+with gr.Blocks(css=custom_css) as demo:
+    # Centered Title
     gr.Markdown("# <center>My Chatbot Title</center>")
-    gr.ChatInterface(fn=respond)
+    
+    # Styled Chat Window
+    gr.ChatInterface(
+        fn=respond, 
+        type="messages",
+        elem_classes=["chatbot-container"]
+    )
 
 demo.launch()
 
+custom_css = """
+/* User Bubble - Deep Navy with White Text */
+.user-message {
+    background-color: #243E7D !important;
+    color: white !important;
+    border-radius: 20px 20px 0px 20px !important;
+}
+
+/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
+.bot-message {
+    background-color: #B6E5ED !important;
+    color: #243E7D !important;
+    border-radius: 20px 20px 20px 0px !important;
+}
+
+/* Chat Field Background Accent - Ice Blue */
+.chatbot-container {
+    background-color: #A1D0FC !important;
+}
+"""
