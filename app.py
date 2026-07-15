@@ -129,7 +129,7 @@ Knowledge Base:
 
 with gr.Blocks(css=custom_css) as demo:
     # Centered Title
-    gr.Markdown("# <center>My Chatbot Title</center>")
+    gr.Markdown("# <center>Groff</center>")
     
     # Styled Chat Window
     gr.ChatInterface(
