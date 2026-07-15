@@ -7,13 +7,9 @@ import re
 
 import gradio as gr
 
-def respond(message, history):
-    return "Hello! I am your assistant."
 
 with gr.Blocks() as demo:
     # This header section stays visible at the top
-    gr.Markdown("Groff")
-    gr.Markdown("Welcome!")
     gr.Markdown("# <center>My Chatbot Title</center>")
     # The chatbot component is placed below the text
     gr.ChatInterface(fn=respond)
