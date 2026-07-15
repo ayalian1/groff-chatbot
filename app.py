@@ -235,8 +235,17 @@ Knowledge Base:
 """
         },
         {"role": "user", "content": message}
-    
     ]
+
+    response = client.chat_completion(
+        messages,
+        max_tokens=250,
+        temperature=0.1,
+        presence_penalty=0.0,
+        frequency_penalty=0.0
+    )
+    return clean_response(response.choices[0].message.content)
+
 
 def respond(message, history):
     if session_state["checkin_active"]:
@@ -258,29 +267,7 @@ def respond(message, history):
         return intro + first_question
     reply = answer_question(message)
     if mentions_injury(message):
-        reply = "Sorry to hear that, injuries are tough. " + reply
-    return reply
-    response = client.chat_completion(
-        messages,
-        max_tokens=250,
-        temperature=0.1,
-        presence_penalty=0.0,
-        frequency_penalty=0.0
-    )
-    return clean_response(response.choices[0].message.content)
-    if history:
-        messages.extend(history)
-    messages.append({"role": "user", "content": message})
-    response = client.chat_completion(
-        messages,
-        max_tokens=250,
-        temperature=0.1,
-        presence_penalty=0.0,
-        frequency_penalty=0.0
-    )
-    reply = response.choices[0].message.content
-    reply = clean_response(reply)
-    return reply
+        
     )
     return clean_response(response.choices[0].message.content)
 
@@ -343,4 +330,4 @@ with gr.Blocks(css=custom_css) as demo:
     gr.ChatInterface(fn=respond)
 
 # Inject the styles safely when launching
-demo.launch
+demo.launch()
