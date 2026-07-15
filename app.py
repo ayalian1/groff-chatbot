@@ -99,6 +99,12 @@ def check_burnout():
 
 INJURY_KEYWORDS = ["injury", "injured", "hurt", "pain", "sore", "ache"]
 
+GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "good morning", "good afternoon", "good evening"]
+
+def is_greeting(text):
+    text_clean = text.strip().lower().strip("!.?")
+    return text_clean in GREETINGS
+    
 def mentions_injury(text):
     text_lower = text.lower()
     # any() --> true as soon as ONE keyword is found
@@ -199,7 +205,7 @@ def handle_checkin_answer(message):
         return "Thanks for checking in!\n\n" + flag_text
     return "Thanks for checking in! You're looking good today."
 
-    
+
 def clean_response(text):
     text = text.strip()
     # if it doesn't end in sentence-ending punctuation, drop the fragment
@@ -249,8 +255,18 @@ Knowledge Base:
 
 def respond(message, history):
     if session_state["checkin_active"]:
+        def respond(message, history):
+    if session_state["checkin_active"]:
         return handle_checkin_answer(message)
+
     lower_msg = message.strip().lower()
+
+    if is_greeting(lower_msg):
+        return (
+            "Hi, I'm Groff! I help student-athletes manage stress, sleep, and training load, "
+            "and avoid burnout. Ask me anything, or type 'check-in' anytime for a quick wellness check-in."
+        )
+
     forced_checkin = lower_msg in ("check-in", "checkin", "daily check-in")
     today = str(date.today())
     needs_checkin = forced_checkin or user_data.get("last_checkin_date") != today
