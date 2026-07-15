@@ -12,7 +12,6 @@ with gr.Blocks() as demo:
     # This header section stays visible at the top
     gr.Markdown("# <center>My Chatbot Title</center>")
     # The chatbot component is placed below the text
-    gr.ChatInterface(fn=respond)
 
 demo.launch()
 
