@@ -134,15 +134,24 @@ Knowledge Base:
 
 
 custom_css = """
-/* The actual chatbot box background */
-.chatbot, .gradio-container .chatbot, .feed {
-    background-color: #ffffff !important;
-    border: 1px solid #e5e5e5 !important;
+/* Target Gradio's built-in chatbot container background color */
+.gradio-container, .chatbot {
+    background-color: #A1D0FC !important;
 }
 
-/* Keep your bubble colors intact */
-.user-message, .message.user { background-color: #243E7D !important; color: white !important; }
-.bot-message, .message.bot { background-color: #B6E5ED !important; color: #243E7D !important; }
+/* User Bubble - Deep Navy with White Text */
+.user-message, .message.user {
+    background-color: #243E7D !important;
+    color: white !important;
+    border-radius: 20px 20px 0px 20px !important;
+}
+
+/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
+.bot-message, .message.bot {
+    background-color: #095F92 !important;
+    color: #243E7D !important;
+    border-radius: 20px 20px 20px 0px !important;
+}
 """
 
 # --- GRADIO INTERFACE SETUP ---
