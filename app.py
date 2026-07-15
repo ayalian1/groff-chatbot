@@ -12,8 +12,8 @@ with gr.Blocks() as demo:
     # This header section stays visible at the top
     gr.Markdown("# <center>My Chatbot Title</center>")
     # The chatbot component is placed below the text
-
-demo.launch()
+    gr.ChatInterface(fn=respond)
+    demo.launch()
 
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
@@ -118,6 +118,3 @@ def respond(message, history):
 
     return reply
 
-chatbot = gr.ChatInterface(respond)
-
-chatbot.launch()
