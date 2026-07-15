@@ -157,7 +157,8 @@ custom_css = """
 # --- GRADIO INTERFACE SETUP ---
 with gr.Blocks() as demo:
     # Centered Title
-    gr.Markdown("# <center><span style='color: #243E7D;'>Groff</span></center>")
+    gr.HTML("<h1 style='text-align: center; color: #243E7D; font-size: 2.5em; font-weight: bold;'>Groff</h1>")
+
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
     gr.ChatInterface(fn=respond)
