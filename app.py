@@ -3,19 +3,17 @@ from sentence_transformers import SentenceTransformer
 import torch
 import gradio as gr
 from huggingface_hub import InferenceClient
-
-import gradio as gr
+import re
 
 def respond(message, history):
     return "Hello! I am your assistant."
 
-with gr.Blocks() as demo:
-    # This header section stays visible at the top
-    gr.Markdown("# My Custom Bot")
-    gr.Markdown("Welcome!")
-    
-    # The chatbot component is placed below the text
-    gr.ChatInterface(fn=respond)
+# Standard ChatInterface setup
+demo = gr.ChatInterface(
+    fn=respond,
+    title="Groff",
+    description="I am your student-athlete help bot!"
+)
 
 demo.launch()
 
@@ -117,8 +115,10 @@ def respond(message, history):
         frequency_penalty = 0.0
     )
     
-    return response.choices[0].message.content.strip()
-    return clean_response(reply)
+reply = response.choices[0].message.content
+reply = clean_response(reply)
+
+return reply
 
 chatbot = gr.ChatInterface(respond)
 
