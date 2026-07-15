@@ -109,7 +109,7 @@ Knowledge Base:
     ]
 
 
-     if history:
+    if history:
         messages.extend(history)
 
     messages.append({"role": "user", "content": message})
