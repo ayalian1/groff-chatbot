@@ -266,30 +266,10 @@ def respond(message, history):
         intro += "First, let's do a quick check-in.\n\n"
         return intro + first_question
     reply = answer_question(message)
+    reply = answer_question(message)
     if mentions_injury(message):
-        
-    )
-    return clean_response(response.choices[0].message.content)
-
-
-    if history:
-        messages.extend(history)
-
-    messages.append({"role": "user", "content": message})
-
-    response = client.chat_completion(
-        messages,
-        max_tokens=250,
-        temperature=0.1,
-        presence_penalty=0.0,
-        frequency_penalty=0.0
-    )
-
-    reply = response.choices[0].message.content
-    reply = clean_response(reply)
-
+        reply = "Sorry to hear that, injuries are tough. " + reply
     return reply
-
 
 custom_css = """
 /* Target Gradio's built-in chatbot container background color */
