@@ -127,6 +127,25 @@ Knowledge Base:
 
     return reply
 
+custom_css = """
+/* User Bubble - Deep Navy with White Text */
+.user-message {
+    background-color: #243E7D !important;
+    color: white !important;
+    border-radius: 20px 20px 0px 20px !important;
+}
+/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
+.bot-message {
+    background-color: #B6E5ED !important;
+    color: #243E7D !important;
+    border-radius: 20px 20px 20px 0px !important;
+}
+/* Chat Field Background Accent - Ice Blue */
+.chatbot-container {
+    background-color: #A1D0FC !important;
+}
+"""
+
 with gr.Blocks(css=custom_css) as demo:
     # Centered Title
     gr.Markdown("# <center>Groff</center>")
@@ -139,24 +158,3 @@ with gr.Blocks(css=custom_css) as demo:
     )
 
 demo.launch()
-
-custom_css = """
-/* User Bubble - Deep Navy with White Text */
-.user-message {
-    background-color: #243E7D !important;
-    color: white !important;
-    border-radius: 20px 20px 0px 20px !important;
-}
-
-/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
-.bot-message {
-    background-color: #B6E5ED !important;
-    color: #243E7D !important;
-    border-radius: 20px 20px 20px 0px !important;
-}
-
-/* Chat Field Background Accent - Ice Blue */
-.chatbot-container {
-    background-color: #A1D0FC !important;
-}
-"""
