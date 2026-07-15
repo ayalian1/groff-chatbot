@@ -4,6 +4,8 @@ import torch
 import gradio as gr
 from huggingface_hub import InferenceClient
 
+gr.Markdown("Groff")
+
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
   health_text = file.read()
