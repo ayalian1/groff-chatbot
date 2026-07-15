@@ -98,13 +98,9 @@ def respond(message, history):
     messages = [
         {
             "role": "system",
-            "content": f"""You are Groff, a friendly student-athlete chatbot.
+            "content": "You are Groff, a friendly student-athlete chatbot.
 
-Use the information below to answer the user's question. If the answer is not in the information, say you don't know instead of making something up.
-
-Knowledge Base:
-{context}
-"""
+Use the information below to answer the user's question. If the answer is not in the information, say you don't know instead of making something up."
         }
     ]
 
