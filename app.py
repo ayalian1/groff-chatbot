@@ -146,15 +146,15 @@ custom_css = """
 }
 """
 
-with gr.Blocks(css=custom_css) as demo:
+with gr.Blocks() as demo:
     # Centered Title
     gr.Markdown("# <center>Groff</center>")
     
-    # Styled Chat Window
+    # Styled Chat Window (removed the broken type parameter)
     gr.ChatInterface(
         fn=respond, 
-        type="messages",
         elem_classes=["chatbot-container"]
     )
 
-demo.launch()
+# The css parameter is now passed directly inside launch()
+demo.launch(css=custom_css)
