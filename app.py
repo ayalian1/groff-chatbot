@@ -128,7 +128,21 @@ def save_data():
     with open(DATA_FILE, "w") as f:
         json.dump(user_data, f, indent=2)
 
+def casual_reply(message):
+    messages = [
+        {
+            "role": "system",
+            "content": "You are Groff, a friendly chatbot for student-athletes. Respond naturally and briefly to whatever the person just said."
+        },
+        {"role": "user", "content": message}
+    ]
+    response = client.chat_completion(
+        messages,
+        max_tokens=100,
+        temperature=0.3,
+    )
 
+    return clean_response(response.choices[0].message.content)
 def answer_question(message, history = None):
     top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
     context = "\n".join(top_chunks)
@@ -161,7 +175,18 @@ Knowledge Base:
 """
         }
     ]
-    
+    if history:
+        messages.extend(history)
+    messages.append({"role": "user", "content": message})
+    response = client.chat_completion(
+        messages,
+        max_tokens=250,
+        temperature=0.1,
+        presence_penalty=0.0,
+        frequency_penalty=0.0
+    )
+    return clean_response(response.choices[0].message.content)
+
 JOURNAL_PROMPTS = [
     "What's one thing that went well today, even if today was hard?",
     "What's weighing on you right now that you haven't said out loud?",
@@ -324,21 +349,6 @@ def clean_response(text):
     # put each numbered list item on its own line
     text = re.sub(r'\.\s+(\d+\.\s)', r'.\n\1', text)
     return text
-    
-
-    if history:
-        messages.extend(history)  # give the model the actual conversation so far
-    messages.append({"role": "user", "content": message})
-
-    response = client.chat_completion(
-        messages,
-        max_tokens=250,
-        temperature=0.1,
-        presence_penalty=0.0,
-        frequency_penalty=0.0
-    )
-    return clean_response(response.choices[0].message.content)
-
 
 def respond(message, history):
     if session_state["checkin_active"]:
