@@ -273,7 +273,7 @@ def handle_checkin_answer(message, history = None):
     if session_state["awaiting_continue"]:
         session_state["awaiting_continue"] = False
 
-       if is_no(message):
+        if is_no(message):
             user_data["last_checkin_date"] = str(date.today())
             save_data()
             session_state["checkin_active"] = False
