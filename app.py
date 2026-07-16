@@ -404,7 +404,7 @@ custom_css = """
 
 
 # --- GRADIO INTERFACE SETUP ---
-with gr.Blocks(css=custom_css) as demo:
+with gr.Blocks() as demo:
     # Centered Title
     gr.HTML("""
 <link href="https://googleapis.com" rel="stylesheet">
@@ -412,7 +412,7 @@ with gr.Blocks(css=custom_css) as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-    gr.ChatInterface(fn=respond, type="messages")
+    gr.ChatInterface(fn=respond)
 
 # Inject the styles safely when launching
-demo.launch()
+demo.launch(css=custom_css)
