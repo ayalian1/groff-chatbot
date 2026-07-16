@@ -447,7 +447,7 @@ with gr.Blocks() as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-    gr.ChatInterface(fn=respond, chatbot=gr.Chatbot(elem_id="groff_chatbot"))
+    gr.ChatInterface(fn=respond, save_history=True, chatbot=gr.Chatbot(elem_id="groff_chatbot")) #save history
 
 # Inject the styles safely when launching
 demo.launch(css=custom_css)
