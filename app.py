@@ -324,7 +324,7 @@ Knowledge Base:
 """
         }
     ]
-        if history:
+    if history:
         messages.extend(history)  # give the model the actual conversation so far
     messages.append({"role": "user", "content": message})
 
