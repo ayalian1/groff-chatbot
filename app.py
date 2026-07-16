@@ -129,11 +129,6 @@ def is_no(text):
 def mentions_injury(text):
     return matches_intent(text, INJURY_EMBEDDINGS)
 
-
-def mentions_injury(text):
-    text_lower = text.lower()
-    return any(word in text_lower for word in INJURY_KEYWORDS)
-
 NOT_FOUND_MESSAGE = (
     "I'm sorry, I don't have information about that topic in my knowledge base. Groff is designed to support student-athletes dealing with burnout, stress, and balancing athletics with life."
 )
