@@ -99,7 +99,7 @@ def check_burnout():
 
 INJURY_KEYWORDS = ["injury", "injured", "hurt", "pain", "sore", "ache"]
 
-GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "good morning", "good afternoon", "good evening"]
+GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "hola hola"]
 
 def is_greeting(text):
     text_clean = text.strip().lower().strip("!.?")
@@ -133,6 +133,7 @@ JOURNAL_PROMPTS = [
     "What's one thing that went well today, even if today was hard?",
     "What's weighing on you right now that you haven't said out loud?",
     "What would 'enough' look like for you today, training and everything else?",
+    "What's something that made today better?"
 ]
 
 BREATHING_EXERCISE = "Try this: breathe in for 4 seconds, hold for 4, exhale for 6, and repeat 5 times."
@@ -158,6 +159,10 @@ session_state = {
     "checkin_active": False,
     "checkin_step": 0,
     "pending_question": None,
+    #True right after we ask "want to continue your check-in?" --> tells
+    #handle_checkin_answer() to interpret the next message as a yes/no
+    # reply instead of as another attempt at the numeric question
+    "awaiting_continue": False,
 }
 
 def start_checkin(pending_question=None):
@@ -167,17 +172,88 @@ def start_checkin(pending_question=None):
     return CHECKIN_QUESTIONS[0][1]
 
 def handle_checkin_answer(message):
+    #  waiting on a yes/no reply to "want to continue?" 
+    if session_state["awaiting_continue"]:
+        session_state["awaiting_continue"] = False
+
+        no_words = ["no", "nah", "nope", "stop", "cancel", "not now"]
+        if message.strip().lower().strip("!.?") in no_words:
+            user_data["last_checkin_date"] = str(date.today())
+            save_data()
+            session_state["checkin_active"] = False
+
+            # go back to OG question that was asked before the check-in interrupted them and clear check in so it doesn't ask for another check in
+            pending_question = session_state["pending_question"]
+            session_state["pending_question"] = None
+
+            if pending_question:
+                return "No worries, we'll skip the check-in for today.\n\n" + answer_question(pending_question)
+            return "No worries, we'll skip the check-in for today."
+
+        step = session_state["checkin_step"]
+        return CHECKIN_QUESTIONS[step][1]  # re-ask the same question, unchanged
+
+    # other option: expecting a real answer to the current question
     step = session_state["checkin_step"]
+    # tell which user_data list this answer belongs to and discard the question text 
     key, _ = CHECKIN_QUESTIONS[step]
+    # pull out any digits in their message (blank if there wasn't any)
     numbers = re.findall(r'\d+', message)
 
-    if key == "stress" and numbers:
+    #if no number response, see if they want to continue check in.
+    if key in ("stress", "sleep", "fatigue", "training") and not numbers:
+        session_state["awaiting_continue"] = True
+        chat_reply = casual_reply(message)
+        return chat_reply + "\n\nI didn't catch a number for that question though. Do you want to continue your check-in?"
+
+    if key == "stress":
         user_data["stress_levels"].append(int(numbers[0]))
-    elif key == "sleep" and numbers:
+    elif key == "sleep":
         user_data["sleep_hours"].append(float(numbers[0]))
-    elif key == "fatigue" and numbers:
+    elif key == "fatigue":
         user_data["fatigue_levels"].append(int(numbers[0]))
-    elif key == "training" and numbers:
+    elif key == "training":
+        user_data["training_volume"].append(int(numbers[0]))
+    elif key == "injury" and not message.strip().lower().startswith("no"):
+        # anything that isn't "no" gets treated as a description worth logging
+        user_data["injuries"].append(message)
+
+    session_state["checkin_step"] += 1
+
+    if session_state["checkin_step"] < len(CHECKIN_QUESTIONS):
+        return CHECKIN_QUESTIONS[session_state["checkin_step"]][1]
+    user_data["last_checkin_date"] = str(date.today())
+    save_data()
+    session_state["checkin_active"] = False
+
+    warnings = check_burnout()  
+    flag_text = ""
+    if warnings:
+        flag_text = "\n".join(warnings) + "\n\n" + suggest_mental_tool() + "\n\n" + suggest_physical_tool() + "\n\n"
+
+    pending_question = session_state["pending_question"]
+    session_state["pending_question"] = None  
+
+    if pending_question:
+        #  actually answers their original question finally
+        return "Thanks for checking in!\n\n" + flag_text + answer_question(pending_question)
+    if flag_text:
+        return "Thanks for checking in!\n\n" + flag_text
+    return "Thanks for checking in! You're looking good today."
+
+    # stress/sleep/fatigue/training all need an actual number. if we don't get one, respond to whatever they said and ask if they want to continue
+    if key in ("stress", "sleep", "fatigue", "training") and not numbers:
+        session_state["awaiting_continue"] = True
+        chat_reply = casual_reply(message)
+        return chat_reply + "\n\nI didn't catch a number for that question though — want to continue your check-in?"
+
+    if key == "stress":
+        user_data["stress_levels"].append(int(numbers[0]))
+    elif key == "sleep":
+        user_data["sleep_hours"].append(float(numbers[0]))
+    elif key == "fatigue":
+        user_data["fatigue_levels"].append(int(numbers[0]))
+    elif key == "training":
         user_data["training_volume"].append(int(numbers[0]))
     elif key == "injury" and not message.strip().lower().startswith("no"):
         user_data["injuries"].append(message)
@@ -225,7 +301,7 @@ def answer_question(message):
     messages = [
         {
             "role": "system",
-            "content": f"""You are Groff, a friendly chatbot designed to help student-athletes with burnout, stress, training balance, and overall well-being.
+            "content": f"""You are Groff, a friendly chatbot designed to help student-athletes with burnout, stress, training balance, and overall well-being. Respond naturally and briefly to whatever the person just said.
 Answer using the Knowledge Base below, and take the athlete's current stats into account when giving advice.
 If the answer is NOT in the Knowledge Base, say: "I'm sorry, I don't have information about that topic in my knowledge base. Groff is designed to support student-athletes dealing with burnout, stress, and balancing athletics with life."
 
