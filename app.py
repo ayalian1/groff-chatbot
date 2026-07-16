@@ -110,6 +110,18 @@ def mentions_injury(text):
     # any() --> true as soon as ONE keyword is found
     return any(word in text_lower for word in INJURY_KEYWORDS)
 
+NOT_FOUND_MESSAGE = (
+    "I'm sorry, I don't have information about that topic in my knowledge base. Groff is designed to support student-athletes dealing with burnout, stress, and balancing athletics with life."
+)
+SIMILARITY_THRESHOLD = 0.3  #may change to .5 ish?
+
+def is_answerable(message):
+    query_embedding = model.encode(message, convert_to_tensor=True)
+    query_embedding_normalized = query_embedding / query_embedding.norm()
+    chunk_embeddings_normalized = chunk_embeddings / chunk_embeddings.norm(dim=1, keepdim=True)
+    similarities = torch.matmul(chunk_embeddings_normalized, query_embedding_normalized)
+    return similarities.max().item() >= SIMILARITY_THRESHOLD
+
 if os.path.exists(DATA_FILE):
     with open(DATA_FILE, "r") as f:
         user_data = json.load(f)
@@ -363,16 +375,14 @@ def respond(message, history):
         )
 
     forced_checkin = lower_msg in ("check-in", "checkin", "daily check-in")
+
+    if not forced_checkin and not is_answerable(message):
+        return NOT_FOUND_MESSAGE
+
     today = str(date.today())
     needs_checkin = forced_checkin or user_data.get("last_checkin_date") != today
-
-    if needs_checkin and not forced_checkin:
-        # see if this is even something we can answer before bothering with a check-in
-        trial_reply = answer_question(message, history)
-        if "don't have information" in trial_reply.lower():
-            return trial_reply
-
     if needs_checkin:
+    
         pending_question = None if forced_checkin else message
         first_question = start_checkin(pending_question)
         intro = ""
