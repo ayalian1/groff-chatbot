@@ -460,4 +460,4 @@ gr.ChatInterface(
     ) 
 
 # Inject the styles safely when launching
-demo.launch(css=custom_css)
+demo.launch(css=custom_css, ssr_mode=False)
