@@ -104,7 +104,7 @@ GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "hola hola"]
 def is_greeting(text):
     text_clean = text.strip().lower().strip("!.?")
     return text_clean in GREETINGS
-    def answer_question(message, history = None):
+def answer_question(message, history = None):
     top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
     context = "\n".join(top_chunks)
     warnings = check_burnout()
