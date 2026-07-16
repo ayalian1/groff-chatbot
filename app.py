@@ -171,7 +171,7 @@ def start_checkin(pending_question=None):
     session_state["pending_question"] = pending_question
     return CHECKIN_QUESTIONS[0][1]
 
-def handle_checkin_answer(message):
+def handle_checkin_answer(message, history = None):
     #  waiting on a yes/no reply to "want to continue?" 
     if session_state["awaiting_continue"]:
         session_state["awaiting_continue"] = False
@@ -292,7 +292,7 @@ def clean_response(text):
     text = re.sub(r'\.\s+(\d+\.\s)', r'.\n\1', text)
     return text
     
-def answer_question(message):
+def answer_question(message, history = None):
     top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
     context = "\n".join(top_chunks)
     warnings = check_burnout()
@@ -322,9 +322,11 @@ Flags: {extra_context}
 Knowledge Base:
 {context}
 """
-        },
-        {"role": "user", "content": message}
+        }
     ]
+        if history:
+        messages.extend(history)  # give the model the actual conversation so far
+    messages.append({"role": "user", "content": message})
 
     response = client.chat_completion(
         messages,
@@ -338,7 +340,7 @@ Knowledge Base:
 
 def respond(message, history):
     if session_state["checkin_active"]:
-        return handle_checkin_answer(message)
+        return handle_checkin_answer(message, history)
 
     lower_msg = message.strip().lower()
 
@@ -354,7 +356,7 @@ def respond(message, history):
 
     if needs_checkin and not forced_checkin:
         # see if this is even something we can answer before bothering with a check-in
-        trial_reply = answer_question(message)
+        trial_reply = answer_question(message, history)
         if "don't have information" in trial_reply.lower():
             return trial_reply
 
@@ -369,7 +371,7 @@ def respond(message, history):
             intro += "Last time you checked in: " + " ".join(past_warnings) + " "
         intro += "First, let's do a quick check-in.\n\n"
         return intro + first_question
-    reply = answer_question(message)
+    reply = answer_question(message, history)
     if mentions_injury(message):
         reply = "Sorry to hear that, injuries are tough. " + reply
     return reply
@@ -410,7 +412,7 @@ with gr.Blocks(css=custom_css) as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-    gr.ChatInterface(fn=respond)
+    gr.ChatInterface(fn=respond, type="messages")
 
 # Inject the styles safely when launching
 demo.launch()
