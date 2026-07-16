@@ -193,11 +193,11 @@ Rules:
 
 
 
-Current athlete data:
-- Stress levels: {user_data['stress_levels'][-5:]}
-- Sleep hours: {user_data['sleep_hours'][-5:]}
-- Fatigue levels: {user_data['fatigue_levels'][-5:]}
-- Training minutes: {user_data['training_volume'][-5:]}
+Current athlete data (use these exact numbers and scales -- do not assume a different scale):
+- Stress levels, on a scale of 1-10: {user_data['stress_levels'][-5:]}
+- Sleep hours (in hours): {user_data['sleep_hours'][-5:]}
+- Fatigue levels, on a scale of 1-10: {user_data['fatigue_levels'][-5:]}
+- Training minutes (in minutes): {user_data['training_volume'][-5:]}
 - Injuries noted: {user_data['injuries'][-3:]}
 Flags: {extra_context}
 
@@ -447,7 +447,17 @@ with gr.Blocks() as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-    gr.ChatInterface(fn=respond, save_history=True, chatbot=gr.Chatbot(elem_id="groff_chatbot")) #save history
+   gr.ChatInterface(
+        fn=respond,
+        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
+        examples=[
+            "How can I manage stress before a big game?",
+            "What are some breathing exercises to help me relax?",
+            "How do I balance schoolwork and training without burning out?",
+            "What should I do if I get injured?",
+            "How can I improve my sleep as a student-athlete?",
+        ]
+    ) 
 
 # Inject the styles safely when launching
 demo.launch(css=custom_css)
