@@ -88,7 +88,7 @@ DATA_FILE = "athlete_data.json"
 # --- burnout check + injury detector ---
 def check_burnout():
     warnings = []
-    # [-1] shows the most recent entry only. we care about how the athlete is doing right now not past history.
+    # [-1] shows the most recent entry only
     if user_data["stress_levels"] and user_data["stress_levels"][-1] >= 8:
         warnings.append("Your stress level is high.")
     if user_data["sleep_hours"] and user_data["sleep_hours"][-1] < 7:
@@ -97,9 +97,38 @@ def check_burnout():
         warnings.append("Your fatigue level is high.")
     return warnings  # empty list = nothing to flag
 
-INJURY_KEYWORDS = ["injury", "injured", "hurt", "pain", "sore", "ache"]
+GREETING_EXAMPLES = ["hi", "hello", "hey", "hey there", "what's up", "good morning"]
+ACKNOWLEDGMENT_EXAMPLES = ["ok", "okay", "thanks", "thank you", "got it", "sounds good", "cool"]
+DECLINE_EXAMPLES = ["no", "nah", "not now", "stop", "cancel", "skip that"]
+INJURY_EXAMPLES = ["I'm injured", "I hurt myself", "my knee hurts", "I'm in pain", "I feel sore", "I have an ache"]
 
-GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "hola hola"]
+GREETING_EMBEDDINGS = model.encode(GREETING_EXAMPLES, convert_to_tensor=True)
+ACKNOWLEDGMENT_EMBEDDINGS = model.encode(ACKNOWLEDGMENT_EXAMPLES, convert_to_tensor=True)
+DECLINE_EMBEDDINGS = model.encode(DECLINE_EXAMPLES, convert_to_tensor=True)
+INJURY_EMBEDDINGS = model.encode(INJURY_EXAMPLES, convert_to_tensor=True)
+
+INTENT_THRESHOLD = 0.6  # how close a message needs to be to "count" as that category
+
+def matches_intent(message, example_embeddings):
+    # same normalize-then-compare trick as is_answerable(), just checked
+    # against a small set of example phrases instead of the knowledge base
+    message_embedding = model.encode(message, convert_to_tensor=True)
+    message_normalized = message_embedding / message_embedding.norm()
+    examples_normalized = example_embeddings / example_embeddings.norm(dim=1, keepdim=True)
+    similarities = torch.matmul(examples_normalized, message_normalized)
+    return similarities.max().item() >= INTENT_THRESHOLD
+
+def is_greeting(text):
+    return matches_intent(text, GREETING_EMBEDDINGS)
+
+def is_acknowledgment(text):
+    return matches_intent(text, ACKNOWLEDGMENT_EMBEDDINGS)
+
+def is_no(text):
+    return matches_intent(text, DECLINE_EMBEDDINGS)
+
+def mentions_injury(text):
+    return matches_intent(text, INJURY_EMBEDDINGS)
 
 def is_greeting(text):
     text_clean = text.strip().lower().strip("!.?")
@@ -107,7 +136,6 @@ def is_greeting(text):
 
 def mentions_injury(text):
     text_lower = text.lower()
-    # any() --> true as soon as ONE keyword is found
     return any(word in text_lower for word in INJURY_KEYWORDS)
 
 NOT_FOUND_MESSAGE = (
@@ -246,8 +274,7 @@ def handle_checkin_answer(message, history = None):
     if session_state["awaiting_continue"]:
         session_state["awaiting_continue"] = False
 
-        no_words = ["no", "nah", "nope", "stop", "cancel", "not now"]
-        if message.strip().lower().strip("!.?") in no_words:
+       if is_no(message):
             user_data["last_checkin_date"] = str(date.today())
             save_data()
             session_state["checkin_active"] = False
