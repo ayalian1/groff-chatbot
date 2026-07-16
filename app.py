@@ -417,11 +417,12 @@ def respond(message, history):
     return reply
 
 custom_css = """
-/* Target Gradio's built-in chatbot container background color */
-.gradio-container, .chatbot {
-   background-color: #A1D0FC !important;
+div.chatbot.gradio-container-element, 
+[data-testid="chatbot"] .bubble-wrap,
+#my_chatbot .bubble-wrap {
+   background-color: #A1D0FC !important; /* Your light blue box color */
+   background-fill: #A1D0FC !important;
 }
-
 
 /* User Bubble - Deep Navy with White Text */
 .user-message, .message.user {
