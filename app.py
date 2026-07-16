@@ -103,8 +103,38 @@ GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "hola hola"]
 
 def is_greeting(text):
     text_clean = text.strip().lower().strip("!.?")
-    return text_clean in GREETINGS
-    
+    return text_clean in GREETINGSdef answer_question(message, history = None):
+    top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
+    context = "\n".join(top_chunks)
+    warnings = check_burnout()
+    extra_context = " ".join(warnings) if warnings else "No concerns flagged right now."
+
+    messages = [
+        {
+            "role": "system",
+            "content": f"""You are Groff, a friendly chatbot designed to help student-athletes with burnout, stress, training balance, and overall well-being.
+Answer using the Knowledge Base below, and take the athlete's current stats into account when giving advice.
+Rules:
+- If the answer is NOT in the Knowledge Base, say: "I'm sorry, I don't have information about that topic in my knowledge base. Groff is designed to support student-athletes dealing with burnout, stress, and balancing athletics with life."
+- You already have the athlete's current stats listed below. Do NOT ask them again about their sleep, stress, fatigue, training time, or injuries -- use the numbers you already have.
+- Do not start your reply with a greeting or filler phrase like "Hey there!", "Of course!", "Certainly!", or "Great question!". Get straight to the answer. 
+
+
+
+
+Current athlete data:
+- Stress levels: {user_data['stress_levels'][-5:]}
+- Sleep hours: {user_data['sleep_hours'][-5:]}
+- Fatigue levels: {user_data['fatigue_levels'][-5:]}
+- Training minutes: {user_data['training_volume'][-5:]}
+- Injuries noted: {user_data['injuries'][-3:]}
+Flags: {extra_context}
+
+Knowledge Base:
+{context}
+"""
+        }
+    ]
 def mentions_injury(text):
     text_lower = text.lower()
     # any() --> true as soon as ONE keyword is found
@@ -292,38 +322,7 @@ def clean_response(text):
     text = re.sub(r'\.\s+(\d+\.\s)', r'.\n\1', text)
     return text
     
-def answer_question(message, history = None):
-    top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
-    context = "\n".join(top_chunks)
-    warnings = check_burnout()
-    extra_context = " ".join(warnings) if warnings else "No concerns flagged right now."
 
-    messages = [
-        {
-            "role": "system",
-            "content": f"""You are Groff, a friendly chatbot designed to help student-athletes with burnout, stress, training balance, and overall well-being.
-Answer using the Knowledge Base below, and take the athlete's current stats into account when giving advice.
-Rules:
-- If the answer is NOT in the Knowledge Base, say: "I'm sorry, I don't have information about that topic in my knowledge base. Groff is designed to support student-athletes dealing with burnout, stress, and balancing athletics with life."
-- You already have the athlete's current stats listed below. Do NOT ask them again about their sleep, stress, fatigue, training time, or injuries -- use the numbers you already have.
-- Do not start your reply with a greeting or filler phrase like "Hey there!", "Of course!", "Certainly!", or "Great question!". Get straight to the answer. 
-
-
-
-
-Current athlete data:
-- Stress levels: {user_data['stress_levels'][-5:]}
-- Sleep hours: {user_data['sleep_hours'][-5:]}
-- Fatigue levels: {user_data['fatigue_levels'][-5:]}
-- Training minutes: {user_data['training_volume'][-5:]}
-- Injuries noted: {user_data['injuries'][-3:]}
-Flags: {extra_context}
-
-Knowledge Base:
-{context}
-"""
-        }
-    ]
     if history:
         messages.extend(history)  # give the model the actual conversation so far
     messages.append({"role": "user", "content": message})
