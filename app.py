@@ -129,9 +129,6 @@ def is_no(text):
 def mentions_injury(text):
     return matches_intent(text, INJURY_EMBEDDINGS)
 
-def is_greeting(text):
-    text_clean = text.strip().lower().strip("!.?")
-    return text_clean in GREETINGS
 
 def mentions_injury(text):
     text_lower = text.lower()
