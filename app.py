@@ -446,7 +446,7 @@ with gr.Blocks(css=custom_css) as demo:
 
     gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
+        chatbot=gr.Chatbot(elem_id="groff_chatbot"), 
     )
 
 demo.launch()
