@@ -447,7 +447,7 @@ with gr.Blocks() as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-demo = gr.ChatInterface(
+chatbot = gr.ChatInterface(
         fn=respond,
         chatbot=gr.Chatbot(elem_id="groff_chatbot")
     )
