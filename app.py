@@ -419,33 +419,23 @@ def respond(message, history):
 
 custom_css = """
 #groff_chatbot {
-   background-color: #A1D0FC !important; /*light blue */
+   background-color: #A1D0FC !important;
 }
-
-.gradio-container {
-   background-color: #F8FAFC !important; /* Soft white/light gray background */
-}
-
-[data-testid="user"] {
+#groff_chatbot .user.message {
    background-color: #243E7D !important;
    color: white !important;
    border-radius: 20px 20px 0px 20px !important;
 }
-
-[data-testid="bot"], .message.assistant {
+#groff_chatbot .bot.message {
    background-color: #095F92 !important;
-   color: #FFFFFF !important; 
+   color: #FFFFFF !important;
    border-radius: 20px 20px 20px 0px !important;
 }
-
-[data-testid="user"] *, [data-testid="bot"] * {
+#groff_chatbot .user.message *,
+#groff_chatbot .bot.message * {
    color: inherit !important;
 }
 """
-
-
-
-
 
 
 # --- GRADIO INTERFACE SETUP ---
