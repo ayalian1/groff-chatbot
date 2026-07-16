@@ -437,20 +437,16 @@ custom_css = """
 }
 """
 
-
 # --- GRADIO INTERFACE SETUP ---
-with gr.Blocks() as demo:
-    # Centered Title
+with gr.Blocks(css=custom_css) as demo:
     gr.HTML("""
 <link href="https://googleapis.com" rel="stylesheet">
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
-    # Completely clean ChatInterface with zero style arguments to prevent crashing
-chatbot = gr.ChatInterface(
+    gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(elem_id="groff_chatbot")
+        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
     )
 
-# Inject the styles safely when launching
-demo.launch(css=custom_css)
+demo.launch()
