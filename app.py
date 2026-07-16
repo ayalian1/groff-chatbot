@@ -12,6 +12,7 @@ from datetime import date
 
 
 
+
 #loading in the knowledge base
 with open("knowledge.txt", "r", encoding="utf-8") as file:
   health_text = file.read()
