@@ -448,7 +448,7 @@ with gr.Blocks() as demo:
     # Centered Title
     gr.HTML("""
 <link href="https://googleapis.com" rel="stylesheet">
-<h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>Groff</h1>
+<h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
