@@ -450,14 +450,7 @@ with gr.Blocks() as demo:
 gr.ChatInterface(
         fn=respond,
         chatbot=gr.Chatbot(elem_id="groff_chatbot"),
-        examples=[
-            "How can I manage stress before a big game?",
-            "What are some breathing exercises to help me relax?",
-            "How do I balance schoolwork and training without burning out?",
-            "What should I do if I get injured?",
-            "How can I improve my sleep as a student-athlete?",
-        ]
-    ) 
+    )
 
 # Inject the styles safely when launching
 demo.launch(css=custom_css, ssr_mode=False)
