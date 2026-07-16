@@ -449,7 +449,7 @@ with gr.Blocks() as demo:
     # Completely clean ChatInterface with zero style arguments to prevent crashing
 gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
+        chatbot=gr.Chatbot(elem_id="groff_chatbot")
     )
 
 # Inject the styles safely when launching
