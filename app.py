@@ -416,11 +416,10 @@ def respond(message, history):
         reply = "Sorry to hear that, injuries are tough. " + reply
     return reply
 
+
 custom_css = """
-.gradio-container div.chatbot, 
-[data-testid="chatbot"] .bubble-wrap,
-#my_chatbot .bubble-wrap {
-   background-color: #A1D0FC !important; /* Your light blue box color */
+#groff_chatbot {
+   background-color: #A1D0FC !important; /*light blue */
 }
 
 .gradio-container {
@@ -458,7 +457,7 @@ with gr.Blocks() as demo:
 """)
 
     # Completely clean ChatInterface with zero style arguments to prevent crashing
-    gr.ChatInterface(fn=respond)
+    gr.ChatInterface(fn=respond, chatbot=gr.Chatbot(elem_id="groff_chatbot"))
 
 # Inject the styles safely when launching
 demo.launch(css=custom_css)
