@@ -417,28 +417,33 @@ def respond(message, history):
     return reply
 
 custom_css = """
-div.chatbot.gradio-container-element, 
+.gradio-container div.chatbot, 
 [data-testid="chatbot"] .bubble-wrap,
 #my_chatbot .bubble-wrap {
    background-color: #A1D0FC !important; /* Your light blue box color */
-   background-fill: #A1D0FC !important;
 }
 
-/* User Bubble - Deep Navy with White Text */
-.user-message, .message.user {
+.gradio-container {
+   background-color: #F8FAFC !important; /* Soft white/light gray background */
+}
+
+[data-testid="user"] {
    background-color: #243E7D !important;
    color: white !important;
    border-radius: 20px 20px 0px 20px !important;
 }
 
-
-/* Bot Bubble - Soft Mint Blue with Dark Navy Text */
-.bot-message, .message.bot {
+[data-testid="bot"], .message.assistant {
    background-color: #095F92 !important;
-   color: #243E7D !important;
+   color: #FFFFFF !important; 
    border-radius: 20px 20px 20px 0px !important;
 }
+
+[data-testid="user"] *, [data-testid="bot"] * {
+   color: inherit !important;
+}
 """
+
 
 
 
