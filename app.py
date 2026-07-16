@@ -269,6 +269,13 @@ def respond(message, history):
     forced_checkin = lower_msg in ("check-in", "checkin", "daily check-in")
     today = str(date.today())
     needs_checkin = forced_checkin or user_data.get("last_checkin_date") != today
+
+    if needs_checkin and not forced_checkin:
+        # see if this is even something we can answer before bothering with a check-in
+        trial_reply = answer_question(message)
+        if "don't have information" in trial_reply.lower():
+            return trial_reply
+
     if needs_checkin:
         pending_question = None if forced_checkin else message
         first_question = start_checkin(pending_question)
@@ -280,7 +287,6 @@ def respond(message, history):
             intro += "Last time you checked in: " + " ".join(past_warnings) + " "
         intro += "First, let's do a quick check-in.\n\n"
         return intro + first_question
-    reply = answer_question(message)
     reply = answer_question(message)
     if mentions_injury(message):
         reply = "Sorry to hear that, injuries are tough. " + reply
