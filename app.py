@@ -104,6 +104,31 @@ GREETINGS = ["hi", "hello", "hey", "hiya", "yo", "sup", "hola hola"]
 def is_greeting(text):
     text_clean = text.strip().lower().strip("!.?")
     return text_clean in GREETINGS
+
+def mentions_injury(text):
+    text_lower = text.lower()
+    # any() --> true as soon as ONE keyword is found
+    return any(word in text_lower for word in INJURY_KEYWORDS)
+
+if os.path.exists(DATA_FILE):
+    with open(DATA_FILE, "r") as f:
+        user_data = json.load(f)
+else:
+    user_data = {
+        "stress_levels": [],
+        "sleep_hours": [],
+        "fatigue_levels": [],
+        "training_volume": [],
+        "sport": "",
+        "injuries": [],
+        "last_checkin_date": ""
+    }
+
+def save_data():
+    with open(DATA_FILE, "w") as f:
+        json.dump(user_data, f, indent=2)
+
+
 def answer_question(message, history = None):
     top_chunks = get_top_chunks(message, chunk_embeddings, cleaned_chunks)
     context = "\n".join(top_chunks)
@@ -136,30 +161,7 @@ Knowledge Base:
 """
         }
     ]
-def mentions_injury(text):
-    text_lower = text.lower()
-    # any() --> true as soon as ONE keyword is found
-    return any(word in text_lower for word in INJURY_KEYWORDS)
-
-if os.path.exists(DATA_FILE):
-    with open(DATA_FILE, "r") as f:
-        user_data = json.load(f)
-else:
-    user_data = {
-        "stress_levels": [],
-        "sleep_hours": [],
-        "fatigue_levels": [],
-        "training_volume": [],
-        "sport": "",
-        "injuries": [],
-        "last_checkin_date": ""
-    }
-
-def save_data():
-    with open(DATA_FILE, "w") as f:
-        json.dump(user_data, f, indent=2)
-
-
+    
 JOURNAL_PROMPTS = [
     "What's one thing that went well today, even if today was hard?",
     "What's weighing on you right now that you haven't said out loud?",
