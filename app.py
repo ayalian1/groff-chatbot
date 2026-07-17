@@ -435,31 +435,55 @@ custom_css = """
    background-color: #A1D0FC !important;
    border-radius: 16px !important;
    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
-
 }
-#groff_chatbot .user.message {
+
+/* message bubbles - covers multiple Gradio versions */
+#groff_chatbot .message.user,
+#groff_chatbot [data-testid="user"] .message-content,
+#groff_chatbot .user.message,
+#groff_chatbot .message-wrap .user {
    background-color: #243E7D !important;
    color: white !important;
    border-radius: 20px 20px 0px 20px !important;
 }
-#groff_chatbot .bot.message {
+
+#groff_chatbot .message.bot,
+#groff_chatbot [data-testid="bot"] .message-content,
+#groff_chatbot .bot.message,
+#groff_chatbot .message-wrap .bot {
    background-color: #095F92 !important;
    color: #FFFFFF !important;
    border-radius: 20px 20px 20px 0px !important;
 }
+
+#groff_chatbot .message.user *,
+#groff_chatbot .message.bot *,
 #groff_chatbot .user.message *,
 #groff_chatbot .bot.message * {
    color: inherit !important;
 }
 
+/* placeholder ("Hi, I'm Groff!") - left align instead of centered */
+#groff_chatbot .placeholder,
+#groff_chatbot .empty,
+#groff_chatbot > div:first-child {
+   text-align: left !important;
+   align-items: flex-start !important;
+   justify-content: flex-start !important;
+   padding-left: 24px !important;
+}
+#groff_chatbot .placeholder * {
+   text-align: left !important;
+}
 
-
+/* example prompt buttons */
 #groff_chatbot button {
    background-color: white !important;
    border: 1px solid rgba(36, 62, 125, 0.15) !important;
    border-radius: 14px !important;
    padding: 14px 18px !important;
    font-size: 15px !important;
+   text-align: left !important;
    transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 #groff_chatbot button:hover {
