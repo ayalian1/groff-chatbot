@@ -453,7 +453,7 @@ with gr.Blocks(css=custom_css) as demo:
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
-   gr.ChatInterface(
+    gr.ChatInterface(
         fn=respond,
         chatbot=gr.Chatbot(
             elem_id="groff_chatbot",
