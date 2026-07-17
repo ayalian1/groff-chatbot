@@ -449,7 +449,7 @@ custom_css = """
 }
 
 .gradio-container {
-   max-width: 900px !important;
+   max-width: 1200px !important;
    margin: 0 auto !important;
    padding-top: 20px !important;
 }
