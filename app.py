@@ -519,19 +519,18 @@ with gr.Blocks(css=custom_css) as demo:
 """)
 
 with gr.Row():
-    with gr.Column(scale=1):
+        with gr.Column(scale=1):
             new_chat_btn = gr.Button("+ New Chat")
             chat_selector = gr.Radio(
                 choices=build_chat_choices(),
                 label="Your Chats",
                 value=None,
             )
-    with gr.Column(scale=4):
+with gr.Column(scale=4):
             chatbot_display = gr.Chatbot(
                 elem_id="groff_chatbot",
                 show_label=False,
                 height=600,
-                type="messages",
                 placeholder=(
                     "### Hi, I'm Groff! \n"
                     "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
@@ -542,6 +541,13 @@ with gr.Row():
 
 current_chat_id = gr.State(value=None)
 
+def start_new_chat():
+        reset_checkin_state()
+        chat_id = str(uuid.uuid4())
+        chat_sessions[chat_id] = {"title": "New Chat", "messages": []}
+        save_chat_sessions(chat_sessions)
+        return gr.update(choices=build_chat_choices(), value=chat_id), [], chat_id
+
 def load_selected_chat(chat_id):
         reset_checkin_state()
         if chat_id is None or chat_id not in chat_sessions:
@@ -549,7 +555,6 @@ def load_selected_chat(chat_id):
         return chat_sessions[chat_id]["messages"]
 
 def user_submit(message, history, chat_id):
-        # if nothing's selected yet (very first message, before "New Chat" was clicked), create one automatically instead of erroring
         if chat_id is None or chat_id not in chat_sessions:
             chat_id = str(uuid.uuid4())
             chat_sessions[chat_id] = {"title": "New Chat", "messages": []}
@@ -558,21 +563,17 @@ def user_submit(message, history, chat_id):
 
 def bot_turn(history, chat_id):
         user_message = history[-1]["content"]
-        reply = respond(user_message, history[:-1])  # everything except the message we just added
+        reply = respond(user_message, history[:-1])
         history.append({"role": "assistant", "content": reply})
-
-        # name the chat after its first message instead of leaving it "New Chat" forever
         if chat_sessions[chat_id]["title"] == "New Chat":
             chat_sessions[chat_id]["title"] = user_message[:40]
         chat_sessions[chat_id]["messages"] = history
         save_chat_sessions(chat_sessions)
-
         return history, gr.update(choices=build_chat_choices(), value=chat_id)
 
 new_chat_btn.click(
         start_new_chat, None, [chat_selector, chatbot_display, current_chat_id]
     )
-
 chat_selector.change(
         load_selected_chat, chat_selector, chatbot_display
     ).then(
@@ -584,6 +585,5 @@ msg_box.submit(
     ).then(
         bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
     )
-
 
 demo.launch()
