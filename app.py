@@ -84,8 +84,10 @@ top_results = get_top_chunks("How does water get into the sky?", chunk_embedding
 print(top_results)
 
 client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
+
+
 DATA_FILE = "athlete_data.json"
-# --- burnout check + injury detector ---
+#  burnout check + injury detector 
 def check_burnout():
     warnings = []
     # [-1] shows the most recent entry only
@@ -447,7 +449,14 @@ with gr.Blocks(css=custom_css) as demo:
 
     gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(elem_id="groff_chatbot"), 
+        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
+        examples=[
+            "How can I manage stress before a big game?",
+            "What are some breathing exercises to help me relax?",
+            "How do I balance schoolwork and training without burning out?",
+            "What should I do if I get injured?",
+            "How can I improve my sleep as a student-athlete?",
+        ]
     )
 
 
