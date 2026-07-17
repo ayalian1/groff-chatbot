@@ -90,6 +90,19 @@ client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
 
 CHAT_SESSIONS_FILE = "chat_sessions.json"
 
+def extract_text(content):
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        parts = []
+        for item in content:
+            if isinstance(item, str):
+                parts.append(item)
+            elif isinstance(item, dict) and "text" in item:
+                parts.append(item["text"])
+        return " ".join(parts)
+    return str(content)
+
 def load_chat_sessions():
     if os.path.exists(CHAT_SESSIONS_FILE):
         with open(CHAT_SESSIONS_FILE, "r") as f:
@@ -536,6 +549,12 @@ with gr.Blocks(css=custom_css) as demo:
                     "Not sure where to start? Click New Chat to begin!"
                 ),
             )
+            with gr.Row():
+                example_btn_1 = gr.Button("How can I manage stress before a big game?")
+                example_btn_2 = gr.Button("What are some breathing exercises to help me relax?")
+                example_btn_3 = gr.Button("How do I balance schoolwork and training without burning out?")
+                example_btn_4 = gr.Button("What should I do if I get injured?")
+                example_btn_5 = gr.Button("How can I improve my sleep as a student-athlete?")
             msg_box = gr.Textbox(placeholder="Ask a question, or type 'check-in'...")
 
     current_chat_id = gr.State(value=None)
@@ -561,7 +580,7 @@ with gr.Blocks(css=custom_css) as demo:
         return "", history, chat_id
 
     def bot_turn(history, chat_id):
-        user_message = history[-1]["content"]
+        user_message = extract_text(history[-1]["content"])
         reply = respond(user_message, history[:-1])
         history.append({"role": "assistant", "content": reply})
         if chat_sessions[chat_id]["title"] == "New Chat":
@@ -585,5 +604,18 @@ with gr.Blocks(css=custom_css) as demo:
     ).then(
         bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
     )
+    for btn, prompt_text in [
+        (example_btn_1, "How can I manage stress before a big game?"),
+        (example_btn_2, "What are some breathing exercises to help me relax?"),
+        (example_btn_3, "How do I balance schoolwork and training without burning out?"),
+        (example_btn_4, "What should I do if I get injured?"),
+        (example_btn_5, "How can I improve my sleep as a student-athlete?"),
+    ]:
+        btn.click(
+            lambda history, chat_id, text=prompt_text: user_submit(text, history, chat_id),
+            [chatbot_display, current_chat_id], [msg_box, chatbot_display, current_chat_id]
+        ).then(
+            bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
+        )
 
 demo.launch()
