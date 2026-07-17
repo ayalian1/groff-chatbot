@@ -453,12 +453,15 @@ with gr.Blocks(css=custom_css) as demo:
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
-    gr.ChatInterface(
+   gr.ChatInterface(
         fn=respond,
-        chatbot=gr.Chatbot(elem_id="groff_chatbot"),
-        description=(
-            "Hi, I'm Groff! I help student-athletes manage stress, sleep, and training load, "
-            "and avoid burnout.\n\nNot sure where to start? Click one of these:"
+        chatbot=gr.Chatbot(
+            elem_id="groff_chatbot",
+            placeholder=(
+                "### Hi, I'm Groff! \n"
+                "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
+                "Not sure where to start? Click one of these:"
+            ),
         ),
         examples=[
             "How can I manage stress before a big game?",
@@ -467,6 +470,7 @@ with gr.Blocks(css=custom_css) as demo:
             "What should I do if I get injured?",
             "How can I improve my sleep as a student-athlete?",
         ]
+    
 
     )
 
