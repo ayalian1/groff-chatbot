@@ -573,13 +573,13 @@ new_chat_btn.click(
         start_new_chat, None, [chat_selector, chatbot_display, current_chat_id]
     )
 
-    chat_selector.change(
+chat_selector.change(
         load_selected_chat, chat_selector, chatbot_display
     ).then(
         lambda chat_id: chat_id, chat_selector, current_chat_id
     )
 
-    msg_box.submit(
+msg_box.submit(
         user_submit, [msg_box, chatbot_display, current_chat_id], [msg_box, chatbot_display, current_chat_id]
     ).then(
         bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
