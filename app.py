@@ -10,6 +10,8 @@ import os
 import random
 from datetime import date
 
+import uuid  
+
 
 
 
@@ -84,6 +86,23 @@ top_results = get_top_chunks("How does water get into the sky?", chunk_embedding
 print(top_results)
 
 client = InferenceClient("Qwen/Qwen2.5-7B-Instruct")
+
+
+CHAT_SESSIONS_FILE = "chat_sessions.json"
+
+def load_chat_sessions():
+    if os.path.exists(CHAT_SESSIONS_FILE):
+        with open(CHAT_SESSIONS_FILE, "r") as f:
+            return json.load(f)
+    return {}
+
+def save_chat_sessions(sessions):
+    with open(CHAT_SESSIONS_FILE, "w") as f:
+        json.dump(sessions, f, indent=2)
+
+chat_sessions = load_chat_sessions()
+def build_chat_choices():
+    return [(session["title"], chat_id) for chat_id, session in chat_sessions.items()]
 
 
 DATA_FILE = "athlete_data.json"
@@ -499,26 +518,72 @@ with gr.Blocks(css=custom_css) as demo:
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
-    gr.ChatInterface(
-        fn=respond,
-        chatbot=gr.Chatbot(
-            elem_id="groff_chatbot",
-            show_label=False,
-            placeholder=(
-                "### Hi, I'm Groff! \n"
-                "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
-                "Not sure where to start? Click one of these:"
-            ),
-        ),
-        examples=[
-            "How can I manage stress before a big game?",
-            "What are some breathing exercises to help me relax?",
-            "How do I balance schoolwork and training without burning out?",
-            "What should I do if I get injured?",
-            "How can I improve my sleep as a student-athlete?",
-        ]
-    
+with gr.Row():
+    with gr.Column(scale=1):
+            new_chat_btn = gr.Button("+ New Chat")
+            chat_selector = gr.Radio(
+                choices=build_chat_choices(),
+                label="Your Chats",
+                value=None,
+            )
+    with gr.Column(scale=4):
+            chatbot_display = gr.Chatbot(
+                elem_id="groff_chatbot",
+                show_label=False,
+                height=600,
+                type="messages",
+                placeholder=(
+                    "### Hi, I'm Groff! \n"
+                    "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
+                    "Not sure where to start? Click New Chat to begin!"
+                ),
+            )
+            msg_box = gr.Textbox(placeholder="Ask a question, or type 'check-in'...")
 
+current_chat_id = gr.State(value=None)
+
+def load_selected_chat(chat_id):
+        reset_checkin_state()
+        if chat_id is None or chat_id not in chat_sessions:
+            return []
+        return chat_sessions[chat_id]["messages"]
+
+def user_submit(message, history, chat_id):
+        # if nothing's selected yet (very first message, before "New Chat" was clicked), create one automatically instead of erroring
+        if chat_id is None or chat_id not in chat_sessions:
+            chat_id = str(uuid.uuid4())
+            chat_sessions[chat_id] = {"title": "New Chat", "messages": []}
+        history = history + [{"role": "user", "content": message}]
+        return "", history, chat_id
+
+    def bot_turn(history, chat_id):
+        user_message = history[-1]["content"]
+        reply = respond(user_message, history[:-1])  # everything except the message we just added
+        history.append({"role": "assistant", "content": reply})
+
+        # name the chat after its first message instead of leaving it "New Chat" forever
+        if chat_sessions[chat_id]["title"] == "New Chat":
+            chat_sessions[chat_id]["title"] = user_message[:40]
+        chat_sessions[chat_id]["messages"] = history
+        save_chat_sessions(chat_sessions)
+
+        return history, gr.update(choices=build_chat_choices(), value=chat_id)
+
+new_chat_btn.click(
+        start_new_chat, None, [chat_selector, chatbot_display, current_chat_id]
     )
+
+    chat_selector.change(
+        load_selected_chat, chat_selector, chatbot_display
+    ).then(
+        lambda chat_id: chat_id, chat_selector, current_chat_id
+    )
+
+    msg_box.submit(
+        user_submit, [msg_box, chatbot_display, current_chat_id], [msg_box, chatbot_display, current_chat_id]
+    ).then(
+        bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
+    )
+
 
 demo.launch()
