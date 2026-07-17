@@ -542,14 +542,13 @@ with gr.Blocks(css=custom_css) as demo:
             chatbot_display = gr.Chatbot(
                 elem_id="groff_chatbot",
                 show_label=False,
-                height=600,
                 placeholder=(
                     "### Hi, I'm Groff! \n"
                     "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
-                    "Not sure where to start? Click New Chat to begin!"
+                    "Not sure where to start? Click one of these:"
                 ),
             )
-            with gr.Row():
+            with gr.Row() as example_row:
                 example_btn_1 = gr.Button("How can I manage stress before a big game?")
                 example_btn_2 = gr.Button("What are some breathing exercises to help me relax?")
                 example_btn_3 = gr.Button("How do I balance schoolwork and training without burning out?")
@@ -564,13 +563,13 @@ with gr.Blocks(css=custom_css) as demo:
         chat_id = str(uuid.uuid4())
         chat_sessions[chat_id] = {"title": "New Chat", "messages": []}
         save_chat_sessions(chat_sessions)
-        return gr.update(choices=build_chat_choices(), value=chat_id), [], chat_id
+        return gr.update(choices=build_chat_choices(), value=chat_id), [], chat_id, gr.update(visible=True)
 
     def load_selected_chat(chat_id):
         reset_checkin_state()
         if chat_id is None or chat_id not in chat_sessions:
-            return []
-        return chat_sessions[chat_id]["messages"]
+            return [], gr.update(visible=True)
+        return chat_sessions[chat_id]["messages"], gr.update(visible=False)
 
     def user_submit(message, history, chat_id):
         if chat_id is None or chat_id not in chat_sessions:
@@ -587,14 +586,14 @@ with gr.Blocks(css=custom_css) as demo:
             chat_sessions[chat_id]["title"] = user_message[:40]
         chat_sessions[chat_id]["messages"] = history
         save_chat_sessions(chat_sessions)
-        return history, gr.update(choices=build_chat_choices(), value=chat_id)
+        return history, gr.update(choices=build_chat_choices(), value=chat_id), gr.update(visible=False)
 
     new_chat_btn.click(
-        start_new_chat, None, [chat_selector, chatbot_display, current_chat_id]
+        start_new_chat, None, [chat_selector, chatbot_display, current_chat_id, example_row]
     )
 
     chat_selector.change(
-        load_selected_chat, chat_selector, chatbot_display
+        load_selected_chat, chat_selector, [chatbot_display, example_row]
     ).then(
         lambda chat_id: chat_id, chat_selector, current_chat_id
     )
@@ -602,7 +601,7 @@ with gr.Blocks(css=custom_css) as demo:
     msg_box.submit(
         user_submit, [msg_box, chatbot_display, current_chat_id], [msg_box, chatbot_display, current_chat_id]
     ).then(
-        bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
+        bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector, example_row]
     )
     for btn, prompt_text in [
         (example_btn_1, "How can I manage stress before a big game?"),
@@ -615,7 +614,7 @@ with gr.Blocks(css=custom_css) as demo:
             lambda history, chat_id, text=prompt_text: user_submit(text, history, chat_id),
             [chatbot_display, current_chat_id], [msg_box, chatbot_display, current_chat_id]
         ).then(
-            bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector]
+            bot_turn, [chatbot_display, current_chat_id], [chatbot_display, chat_selector, example_row]
         )
 
 demo.launch()
