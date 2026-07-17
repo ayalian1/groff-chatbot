@@ -390,6 +390,10 @@ def clean_response(text):
     return text
 
 def respond(message, history):
+    if not history:
+        # brand new conversation
+        reset_checkin_state()
+
     if session_state["checkin_active"]:
         return handle_checkin_answer(message, history)
 
