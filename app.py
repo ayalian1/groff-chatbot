@@ -556,7 +556,7 @@ def user_submit(message, history, chat_id):
         history = history + [{"role": "user", "content": message}]
         return "", history, chat_id
 
-    def bot_turn(history, chat_id):
+def bot_turn(history, chat_id):
         user_message = history[-1]["content"]
         reply = respond(user_message, history[:-1])  # everything except the message we just added
         history.append({"role": "assistant", "content": reply})
