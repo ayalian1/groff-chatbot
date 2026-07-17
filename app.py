@@ -453,7 +453,7 @@ with gr.Blocks(css=custom_css) as demo:
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
-   gr.Markdown(
+    gr.Markdown(
         "### Hi, I'm Groff! \n"
         "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
         "Not sure where to start? Click one of these:"
