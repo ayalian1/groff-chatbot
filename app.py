@@ -429,6 +429,9 @@ def respond(message, history):
 custom_css = """
 #groff_chatbot {
    background-color: #A1D0FC !important;
+   border-radius: 16px !important;
+   box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+
 }
 #groff_chatbot .user.message {
    background-color: #243E7D !important;
@@ -444,6 +447,25 @@ custom_css = """
 #groff_chatbot .bot.message * {
    color: inherit !important;
 }
+
+.gradio-container {
+   max-width: 900px !important;
+   margin: 0 auto !important;
+   padding-top: 20px !important;
+}
+
+#groff_chatbot button {
+   background-color: white !important;
+   border: 1px solid rgba(36, 62, 125, 0.15) !important;
+   border-radius: 14px !important;
+   padding: 14px 18px !important;
+   font-size: 15px !important;
+   transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+#groff_chatbot button:hover {
+   transform: translateY(-2px);
+   box-shadow: 0 4px 10px rgba(36, 62, 125, 0.25);
+}
 """
 
 # --- GRADIO INTERFACE SETUP ---
@@ -457,6 +479,7 @@ with gr.Blocks(css=custom_css) as demo:
         fn=respond,
         chatbot=gr.Chatbot(
             elem_id="groff_chatbot",
+            show_label=False,
             placeholder=(
                 "### Hi, I'm Groff! \n"
                 "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
