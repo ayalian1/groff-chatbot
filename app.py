@@ -247,6 +247,12 @@ CHECKIN_QUESTIONS = [
     ("injury", "Any pain or injuries today? (yes/no, describe if yes)"),
 ]
 
+def reset_checkin_state():
+    session_state["checkin_active"] = False
+    session_state["checkin_step"] = 0
+    session_state["pending_question"] = None
+    session_state["awaiting_continue"] = False
+
 session_state = {
     "checkin_active": False,
     "checkin_step": 0,
@@ -447,6 +453,11 @@ with gr.Blocks(css=custom_css) as demo:
 <h1 style='text-align: center; color: #243E7D; font-size: 4em; font-weight: 700; font-family: "Playfair Display", serif;'>groff</h1>
 """)
 
+   gr.Markdown(
+        "### Hi, I'm Groff! \n"
+        "I help student-athletes manage stress, sleep, and training load, and avoid burnout.\n\n"
+        "Not sure where to start? Click one of these:"
+    )
     gr.ChatInterface(
         fn=respond,
         chatbot=gr.Chatbot(elem_id="groff_chatbot"),
@@ -458,6 +469,5 @@ with gr.Blocks(css=custom_css) as demo:
             "How can I improve my sleep as a student-athlete?",
         ]
     )
-
 
 demo.launch()
