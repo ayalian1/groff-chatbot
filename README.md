@@ -6,7 +6,6 @@ Groff is an AI chatbot designed to support student-athletes on a daily basis wit
 
 > ⚠️ Note: This Space is no longer live. The code in this repo is the full project.
 
-![Screenshot of my chatbot](screenshot.png)
 
 ## What it does
 
