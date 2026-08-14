@@ -16,7 +16,7 @@ Groff is an AI chatbot designed to support student-athletes on a daily basis wit
 ## Built with
 
 - **Gradio** — the interface
-- **Hugging Face Inference Providers** — the AI model ([which model did you use?])
+- **Hugging Face Inference Providers** — the AI model 
 - **Sentence Transformers** — creates embeddings to capture the meaning of text in knowledge.txt
 - **CSS** - the front-end design
 
